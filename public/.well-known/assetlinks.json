@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.getrydo.rydo",
+      "sha256_cert_fingerprints": ["1F:26:11:D8:FD:A6:FA:7C:CB:09:3D:65:C7:76:76:F8:83:3D:B0:45:21:C4:7E:FD:B0:F1:48:02:5E:42:EC:15"]
+    }
+  }
+]
