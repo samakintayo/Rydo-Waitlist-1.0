@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 export function navigate(to) {
   window.history.pushState({}, '', to);
   window.dispatchEvent(new PopStateEvent('popstate'));
-  window.scrollTo(0, 0);
+  // A new page opens at the top straight away (the site's smooth scrolling is for in-page links only).
+  const top = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  top();
+  requestAnimationFrame(top);
 }
 
 export function usePath() {

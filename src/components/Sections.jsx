@@ -273,7 +273,7 @@ export function Footer({ onPick }) {
       <img className="foot-word" src={F.footerWordmark} alt="" aria-hidden="true" />
       <div className="foot-legal">
         <span>© 2026 RYDO.</span>
-        <span>Privacy Policy · Terms</span>
+        <span><Link to="/policies/privacy">Privacy Policy</Link> · <Link to="/policies/terms">Terms</Link></span>
       </div>
     </footer>
   );

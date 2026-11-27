@@ -58,6 +58,9 @@
 .wl-box{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid #00170A;display:grid;place-items:center;font-size:13px;font-weight:800;color:transparent;transition:background .2s}
 .wl-consent input:checked + .wl-box{background:#00170A;color:#C1FF2A}
 .wl-consent input:focus-visible + .wl-box{outline:3px solid #22A95A;outline-offset:2px}
+.wl-policy-links{display:flex;flex-wrap:wrap;gap:8px 18px}
+.wl-policy-link{width:fit-content;color:#12301F;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.wl-policy-link:focus-visible{outline:3px solid #22A95A;outline-offset:3px;border-radius:3px}
 .wl-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 10px 9px 26px;border:0;border-radius:999px;background:#00170A;color:#F8FAF0;cursor:pointer;text-decoration:none;font:700 17px/1.4 'Public Sans',sans-serif;transition:transform .2s,box-shadow .2s}
 .wl-btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -14px rgba(0,23,10,.6)}
 .wl-btn:focus-visible{outline:3px solid #22A95A;outline-offset:3px}

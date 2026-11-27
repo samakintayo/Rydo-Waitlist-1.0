@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '../lib/router.jsx';
 import { F } from '../assets/index.js';
 import Img from '../components/Img.jsx';
@@ -13,6 +13,9 @@ const ROLES = [
   { id: 'drive', title: 'Drive', sub: 'Earn from passenger trips.', icon: F.roleCar },
   { id: 'dispatch', title: 'Dispatch', sub: 'Earn from package deliveries.', icon: F.roleScooter },
 ];
+
+// Keep the in-progress form in memory while a visitor opens a policy route and returns.
+let waitlistDraft = null;
 
 function initialRoles() {
   return new URLSearchParams(window.location.search).get('as') === 'partner' ? { drive: true } : { ride: true };
@@ -35,15 +38,16 @@ function Field({ id, label, error, ...input }) {
 }
 
 export default function Waitlist() {
-  const [step, setStep] = useState(0);
-  const [f, setF] = useState({ name: '', email: '', phone: '', city: '' });
-  const [sel, setSel] = useState(initialRoles);
-  const [consent, setConsent] = useState(false);
+  const [step, setStep] = useState(() => waitlistDraft?.step ?? 0);
+  const [f, setF] = useState(() => waitlistDraft?.f ?? { name: '', email: '', phone: '', city: '' });
+  const [sel, setSel] = useState(() => waitlistDraft?.sel ?? initialRoles());
+  const [consent, setConsent] = useState(() => waitlistDraft?.consent ?? false);
   const [err, setErr] = useState({});
   const [busy, setBusy] = useState(false);
   const [reference, setReference] = useState('');
   // Hidden from people; bots fill it, and the sheet script ignores those submissions.
   const [company, setCompany] = useState('');
+  useEffect(() => { waitlistDraft = { step, f, sel, consent }; }, [step, f, sel, consent]);
   const set = key => event => { setF({ ...f, [key]: event.target.value }); if (err[key]) setErr({ ...err, [key]: '' }); };
 
   const tags = ROLES.filter(r => sel[r.id]).map(r => r.title);
@@ -73,7 +77,7 @@ export default function Waitlist() {
         .finally(() => setBusy(false));
     }
   };
-  const restart = () => { setF({ name: '', email: '', phone: '', city: '' }); setSel(initialRoles()); setConsent(false); setReference(''); go(0); };
+  const restart = () => { waitlistDraft = null; setF({ name: '', email: '', phone: '', city: '' }); setSel(initialRoles()); setConsent(false); setReference(''); go(0); };
   const submit = event => { event.preventDefault(); next(); };
   const back = () => go(step - 1);
 
@@ -159,9 +163,10 @@ export default function Waitlist() {
               <label className="wl-consent">
                 <input type="checkbox" checked={consent} onChange={event => { setConsent(event.target.checked); setErr({ ...err, consent: '' }); }} />
                 <span className="wl-box" aria-hidden="true">✓</span>
-                <span>I agree to receive RYDO waitlist, launch and onboarding updates. I can unsubscribe at any time.</span>
+                <span>I agree to receive RYDO waitlist, launch and onboarding email updates at this address. I can unsubscribe from these emails at any time. This is not consent to unrelated marketing.</span>
               </label>
             )}
+            {step === 2 && <div className="wl-policy-links"><Link className="wl-policy-link" to="/policies/waitlist-privacy">Waitlist privacy notice</Link><Link className="wl-policy-link" to="/policies/waitlist-terms">Waitlist terms</Link></div>}
             {step === 2 && err.consent && <span className="wl-err" role="alert">{err.consent}</span>}
             {step === 2 && err.submit && <span className="wl-err" role="alert">{err.submit}</span>}
             {step === 2 && <input className="wl-hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" value={company} onChange={event => setCompany(event.target.value)} />}
