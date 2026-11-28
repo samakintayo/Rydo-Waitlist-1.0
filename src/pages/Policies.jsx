@@ -42,8 +42,11 @@ export default function Policies({ path }) {
     };
   }, [path, doc]);
 
+  const inApp = openedFromApp();
   return <main className="policy-page">
-    <header className="policy-header"><Link to="/" className="policy-brand" aria-label="RYDO home"><img src={F.logoDark} alt="RYDO" /></Link><Link to="/" className="policy-home">Back to website</Link></header>
+    <header className="policy-header">{inApp
+      ? <span className="policy-brand"><img src={F.logoDark} alt="RYDO" /></span>
+      : <><Link to="/" className="policy-brand" aria-label="RYDO home"><img src={F.logoDark} alt="RYDO" /></Link><Link to="/" className="policy-home">Back to website</Link></>}</header>
     <div className="policy-layout">
       <aside className="policy-rail"><p className="policy-eyebrow">RYDO · POLICIES</p><h2>Policies</h2><nav aria-label="Policy documents">
         <Link aria-current={!doc ? 'page' : undefined} to="/policies">Overview</Link>
@@ -338,3 +341,14 @@ function Accessibility() { return <>
     <p>If something in the app or on this website is hard to use, or you need help booking a trip in another way, email <Mail subject="Accessibility" /> or use Help and Support in the app. Tell us what you were trying to do and what device you were using, and we’ll help.</p>
   </section>
 </>; }
+
+/**
+ * Opened from the RYDO app (its in-app browser adds ?app=1): no "Back to website" link, since the
+ * browser's own Close button returns to the app. Remembered for the visit so policy-to-policy links keep it.
+ */
+function openedFromApp() {
+  try {
+    if (new URLSearchParams(window.location.search).get('app') === '1') sessionStorage.setItem('rydo-policy-in-app', '1');
+    return sessionStorage.getItem('rydo-policy-in-app') === '1';
+  } catch { return new URLSearchParams(window.location.search).get('app') === '1'; }
+}
