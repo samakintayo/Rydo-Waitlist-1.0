@@ -3,11 +3,19 @@
  * - Adds or updates the contact in the "RYDO WAITLIST" list (BREVO_LIST_ID, default 8).
  * - New sign-ups get their waitlist pass by email; the team gets the details (replies go to the person).
  *
+ * - Every submission is also saved in RYDO's own store (Netlify Blobs, "waitlist-submissions"), first, so none
+ *   is lost if Brevo is down; waitlist-export.mjs downloads them as CSV.
+ *
  * Netlify environment variables: BREVO_API_KEY (required), BREVO_LIST_ID, EMAIL_FROM, TEAM_EMAIL.
  */
+import { getStore } from '@netlify/blobs';
+
 const API = 'https://api.brevo.com/v3';
 const SITE = 'https://getrydo.app';
 const LOGO = `${SITE}/email/rydo-icon.png`;
+// Full logo (icon + Rydo wordmark): dark wordmark on light mail, light wordmark in dark mode.
+const WORDMARK = `${SITE}/email/rydo-logo.png`;
+const WORDMARK_LIGHT = `${SITE}/email/rydo-logo-light.png`;
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const clean = (value, max = 200) => String(value ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
@@ -23,13 +31,25 @@ async function brevo(path, init = {}) {
   return { ok: response.ok, status: response.status, body: text ? JSON.parse(text) : {} };
 }
 
+/** Saves (or updates) the submission in RYDO's own store, keyed by email; keeps the first sign-up time. */
+async function saveSubmission(entry, extra = {}) {
+  const store = getStore({ name: 'waitlist-submissions', consistency: 'strong' });
+  const key = entry.email.toLowerCase();
+  const previous = await store.get(key, { type: 'json' }).catch(() => null);
+  const now = new Date().toISOString();
+  const record = { ...previous, ...entry, ...extra, createdAt: previous?.createdAt ?? now, updatedAt: now, submissions: (previous?.submissions ?? 0) + 1 };
+  await store.setJSON(key, record);
+  return record;
+}
+
 function layout(title, intro, inner = '', preview = intro) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${escape(title)}</title>
 <style>
 @media (prefers-color-scheme: dark) {
-  .bg { background:#0A0C0B !important; } .card { background:#141716 !important; }
+  .bg { background:#0A0C0B !important; } .card, .notch { background:#141716 !important; } .ticket { background:#050807 !important; }
+  .logo-on-light { display:none !important; } .logo-on-dark { display:block !important; max-height:none !important; }
   .ink { color:#F1F3F0 !important; } .muted { color:#8C948E !important; } .rule { border-color:#222724 !important; }
 }
 @media (max-width:520px) { .card { padding:28px 22px !important; } .title { font-size:24px !important; } }
@@ -38,7 +58,7 @@ function layout(title, intro, inner = '', preview = intro) {
 <div style="display:none;max-height:0;overflow:hidden">${escape(preview).slice(0, 120)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="bg" style="background:#F3F4F1"><tr><td align="center" style="padding:40px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-<tr><td style="padding:0 4px 18px"><img src="${LOGO}" width="44" height="44" alt="RYDO" style="display:block;border:0;border-radius:12px;font-family:Helvetica,Arial,sans-serif;font-size:16px;font-weight:800;color:#0B120D"></td></tr>
+<tr><td style="padding:0 4px 20px"><img class="logo-on-light" src="${WORDMARK}" width="120" height="39" alt="RYDO" style="display:block;border:0;font-family:Helvetica,Arial,sans-serif;font-size:20px;font-weight:800;color:#0B120D"><!--[if !mso]><!--><img class="logo-on-dark" src="${WORDMARK_LIGHT}" width="120" height="39" alt="RYDO" style="display:none;max-height:0;overflow:hidden;border:0"><!--<![endif]--></td></tr>
 <tr><td class="card" style="background:#FFFFFF;border-radius:24px;padding:36px 32px;font-family:Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
 <tr><td class="ink title" style="font-size:26px;line-height:1.2;font-weight:800;letter-spacing:-0.5px;color:#0B120D">${escape(title)}</td></tr>
@@ -79,14 +99,26 @@ function passEmail(entry) {
   const intro = copy.intro(entry.firstName);
   const cell = (label, value) => `<td style="vertical-align:top;padding-top:16px"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8C948E">${label}</div><div style="padding-top:4px;font-size:15px;font-weight:700;color:#F1F3F0">${escape(value)}</div></td>`;
   const steps = copy.next.map(([title, body], index) => `<tr><td style="padding-top:14px;vertical-align:top;width:34px"><div style="width:26px;height:26px;line-height:26px;border-radius:13px;background:#0B120D;color:#C1FF2A;font-size:12px;font-weight:800;text-align:center">${index + 1}</div></td><td style="padding-top:14px"><div class="ink" style="font-size:15px;font-weight:700;color:#0B120D">${title}</div><div class="muted" style="padding-top:2px;font-size:14px;line-height:1.5;color:#4E5751">${body}</div></td></tr>`).join('');
-  // The pass: a dark ticket with the reference in lime, the same look in light and dark mail apps.
+  // The pass, shaped like a ticket: dark body, notches cut into both sides at a perforated tear line, and a
+  // stub with the details. Plain tables so it holds together in Gmail, Apple Mail and Outlook.
+  const notch = side => `<td class="notch" width="14" style="width:14px;height:28px;background:#FFFFFF;border-radius:${side === 'left' ? '0 14px 14px 0' : '14px 0 0 14px'};font-size:0;line-height:0">&nbsp;</td>`;
   const inner = `<tr><td style="padding-top:24px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0B120D;border-radius:20px"><tr><td style="padding:22px 24px">
-<div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8C948E">${copy.label}</div>
-<div style="padding-top:6px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:24px;font-weight:700;letter-spacing:2px;color:#C1FF2A">${escape(entry.reference)}</div>
-<div style="padding-top:14px;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#F1F3F0">${escape(entry.name)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="ticket" style="background:#0B120D;border-radius:20px;border-collapse:separate">
+<tr><td colspan="3" style="padding:22px 24px 18px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="vertical-align:top"><div style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8C948E">${copy.label}</div>
+<div style="padding-top:8px;font-size:20px;font-weight:800;letter-spacing:-0.3px;color:#F1F3F0">${escape(entry.name)}</div></td>
+<td align="right" style="vertical-align:top"><img src="${LOGO}" width="36" height="36" alt="" style="display:block;border:0;border-radius:10px"></td>
+</tr></table>
+<div style="padding-top:16px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#8C948E">Pass number</div>
+<div style="padding-top:4px;font-family:'SF Mono',Menlo,Consolas,monospace;font-size:26px;font-weight:700;letter-spacing:2px;color:#C1FF2A">${escape(entry.reference)}</div>
+</td></tr>
+<tr>${notch('left')}<td style="padding:0 6px"><div style="border-top:2px dashed #2E3A31;height:0;line-height:0;font-size:0">&nbsp;</div></td>${notch('right')}</tr>
+<tr><td colspan="3" style="padding:6px 24px 22px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell('Roles', entry.roles)}${cell('City', entry.city)}</tr></table>
-</td></tr></table></td></tr>
+<div style="padding-top:16px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#C1FF2A">Admit one · RYDO launch</div>
+</td></tr>
+</table></td></tr>
 <tr><td class="ink" style="padding-top:28px;font-size:16px;font-weight:800;color:#0B120D">What happens next</td></tr>
 <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${steps}</table></td></tr>
 <tr><td style="padding-top:26px"><a href="${SITE}${entry.waitlist === 'Partner' ? '/?as=partner' : ''}" style="display:inline-block;background:#C1FF2A;color:#00170A;font-size:15px;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px">Visit getrydo.app</a></td></tr>
@@ -104,7 +136,6 @@ function teamEmail(entry) {
 
 export default async request => {
   if (request.method !== 'POST') return json(405, { error: 'Use POST.' });
-  if (!process.env.BREVO_API_KEY) return json(503, { error: 'The waitlist isn’t connected yet. Please try again later.' });
 
   let input;
   try {
@@ -134,6 +165,18 @@ export default async request => {
   entry.firstName = firstName;
   const listId = Number(process.env.BREVO_LIST_ID || 8);
 
+  // 1. RYDO's own copy first: every submission is kept even if Brevo or email fails.
+  let stored;
+  try {
+    stored = await saveSubmission({ ...entry, consent: 'Yes', userAgent: clean(request.headers.get('user-agent'), 200) });
+    if (stored.submissions > 1) entry.reference = stored.reference;
+  } catch (error) {
+    console.error('Waitlist store failed', error?.message);
+  }
+  if (!process.env.BREVO_API_KEY) {
+    return stored ? json(200, { ok: true, reference: entry.reference }) : json(503, { error: 'The waitlist isn’t connected yet. Please try again later.' });
+  }
+
   try {
     // Already on the list? Update the details but don't email them twice.
     const existing = await brevo(`/contacts/${encodeURIComponent(entry.email)}`);
@@ -151,6 +194,8 @@ export default async request => {
     });
     if (!saved.ok) {
       console.error('Brevo contact failed', saved.status, JSON.stringify(saved.body).slice(0, 300));
+      // Already saved in RYDO's store: the person is on the waitlist; Brevo can be re-synced from the export.
+      if (stored) return json(200, { ok: true, reference: entry.reference, brevo: false });
       return json(502, { error: 'We couldn’t add you to the waitlist just now. Please try again in a minute.' });
     }
     if (alreadyListed) return json(200, { ok: true, reference: entry.reference, existing: true });
@@ -167,6 +212,7 @@ export default async request => {
     return json(200, { ok: true, reference: entry.reference });
   } catch (error) {
     console.error('Waitlist error', error?.message);
+    if (stored) return json(200, { ok: true, reference: entry.reference, brevo: false });
     return json(502, { error: 'We couldn’t add you to the waitlist just now. Please try again in a minute.' });
   }
 };
