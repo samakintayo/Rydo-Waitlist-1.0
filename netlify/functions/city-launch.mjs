@@ -70,7 +70,7 @@ export function createCityLaunchHandler({ getStoreImpl = getStore, fetchImpl = f
       await events.setJSON(key, { ...current, attempts: 0, exhausted: false });
     }
 
-    const worker = await fetchImpl(new URL('/.netlify/functions/city-launch-worker', origin), {
+    const worker = await fetchImpl(new URL('/.netlify/functions/city-launch-worker-background', origin), {
       method: 'POST',
       headers: { authorization: `Bearer ${env.CITY_LAUNCH_WEBHOOK_SECRET}`, 'content-type': 'application/json' },
       body: JSON.stringify({ cityId: input.cityId }),
@@ -264,7 +264,7 @@ export function createCityLaunchRetry({ getStoreImpl = getStore, fetchImpl = fet
           continue;
         }
         if (!cityLaunchRetryDue(event, at)) continue;
-        const response = await fetchImpl(new URL('/.netlify/functions/city-launch-worker', env.URL), {
+        const response = await fetchImpl(new URL('/.netlify/functions/city-launch-worker-background', env.URL), {
           method: 'POST',
           headers: { authorization: `Bearer ${env.CITY_LAUNCH_WEBHOOK_SECRET}`, 'content-type': 'application/json' },
           body: JSON.stringify({ cityId: event.cityId }),

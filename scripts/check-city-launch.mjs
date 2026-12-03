@@ -28,7 +28,7 @@ const queue = createCityLaunchHandler({
 });
 assert.equal((await queue(request(city))).status, 202);
 assert.equal(events.get(`city:${cityId}`).status, 'PENDING');
-assert.match(workerCalls[0].url, /\/\.netlify\/functions\/city-launch-worker$/);
+assert.match(workerCalls[0].url, /\/\.netlify\/functions\/city-launch-worker-background$/);
 assert.equal((await queue(request(city, 'Bearer invalid'))).status, 401);
 events.set(`city:${cityId}`, { ...city, status: 'DONE' });
 const alreadyDone = await queue(request(city));
@@ -78,7 +78,7 @@ const worker = createCityLaunchWorker({
   env: { CITY_LAUNCH_WEBHOOK_SECRET: secret, BREVO_API_KEY: 'test-key', BREVO_LIST_ID: '8', EMAIL_FROM: 'hello@example.com', URL: 'https://waitlist.test' },
   sleep: async () => {},
 });
-const workerRequest = () => new Request('https://waitlist.test/.netlify/functions/city-launch-worker', {
+const workerRequest = () => new Request('https://waitlist.test/.netlify/functions/city-launch-worker-background', {
   method: 'POST',
   headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
   body: JSON.stringify({ cityId }),
@@ -193,7 +193,7 @@ console.error = () => {};
 let swept;
 try { swept = await (await sweep()).json(); } finally { console.error = originalConsoleError; }
 assert.deepEqual(swept, { retried: 1, exhausted: 1 });
-assert.deepEqual(sweepCalls, [{ url: 'https://waitlist.test/.netlify/functions/city-launch-worker', auth: `Bearer ${secret}` }]);
+assert.deepEqual(sweepCalls, [{ url: 'https://waitlist.test/.netlify/functions/city-launch-worker-background', auth: `Bearer ${secret}` }]);
 assert.equal(sweepEvents.get('city:c').exhausted, true);
 // Re-sending the launch from Admin after it gave up starts a fresh round.
 events.set(`city:${cityId}`, { ...city, status: 'FAILED', attempts: CITY_LAUNCH_MAX_ATTEMPTS, exhausted: true });
