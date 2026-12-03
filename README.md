@@ -31,3 +31,16 @@ Submissions go to a Google Sheet through a linked Google Form, and each person g
 3. **Domain management → Add a domain** → `getrydo.app`, then follow Netlify's DNS steps.
 
 In Netlify → **Site configuration → Environment variables**, set `VITE_WAITLIST_FORM` to cell B2 of the sheet's **Website setup** tab, then redeploy. Locally it goes in `.env.local`. Env files are git-ignored (only `.env.example` is committed).
+
+## City launch email
+
+The backend sends a signed event to `/.netlify/functions/city-launch` after a city is genuinely
+launched. Set the same random 32+ character secret in both services:
+
+- Netlify: `CITY_LAUNCH_WEBHOOK_SECRET`
+- Backend: `RYDO_WAITLIST_CITY_LAUNCH_TOKEN`
+- Backend endpoint: `RYDO_WAITLIST_CITY_LAUNCH_URL=https://getrydo.app/.netlify/functions/city-launch`
+
+The endpoint queues delivery through a Netlify background function. It emails consented waitlist
+subscribers whose city matches, and skips contacts removed from the Brevo list or blacklisted for
+email. It uses the existing `BREVO_API_KEY` and `BREVO_LIST_ID` (default `8`).
