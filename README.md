@@ -44,3 +44,11 @@ launched. Set the same random 32+ character secret in both services:
 The endpoint queues delivery through a Netlify background function. It emails consented waitlist
 subscribers whose city matches, and skips contacts removed from the Brevo list or blacklisted for
 email. It uses the existing `BREVO_API_KEY` and `BREVO_LIST_ID` (default `8`).
+
+Every launch email has an unsubscribe link (and `List-Unsubscribe` headers for one-click). The link
+is signed with `UNSUBSCRIBE_SECRET` if set, otherwise derived from `CITY_LAUNCH_WEBHOOK_SECRET`.
+Unsubscribing sets the waitlist record's consent to "No" and removes the contact from the Brevo list.
+
+`city-launch-retry` runs every 15 minutes and restarts launches that failed, stalled or never
+started (backoff 15 min doubling to 6 h). After 6 attempts it stops and logs an error; re-sending the
+launch event from Admin starts a fresh round.
