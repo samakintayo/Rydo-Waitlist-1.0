@@ -1,10 +1,28 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "app.getrydo.rydo",
-      "sha256_cert_fingerprints": ["1F:26:11:D8:FD:A6:FA:7C:CB:09:3D:65:C7:76:76:F8:83:3D:B0:45:21:C4:7E:FD:B0:F1:48:02:5E:42:EC:15"]
+      "sha256_cert_fingerprints": [
+        "1F:26:11:D8:FD:A6:FA:7C:CB:09:3D:65:C7:76:76:F8:83:3D:B0:45:21:C4:7E:FD:B0:F1:48:02:5E:42:EC:15"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.rydo.mobile",
+      "sha256_cert_fingerprints": [
+        "E3:BB:B5:DF:16:4E:BA:43:D4:10:9E:E5:6A:2A:D7:3B:77:72:B9:90:08:0C:DE:ED:8A:B2:BC:6B:E4:16:AE:91"
+      ]
     }
   }
 ]
