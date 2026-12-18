@@ -179,6 +179,39 @@ a{color:inherit;text-decoration:none}
 @keyframes fl{0%,100%{translate:-50% 0}50%{translate:-50% -12px}}
 @keyframes fl2{0%,100%{transform:none}50%{transform:translateY(-8px)}}
 @keyframes mq{to{transform:translateX(-50%)}}
+/* Why RYDO: old way vs RYDO way (Figma 75:20 customers, 87:7027 partners) */
+.compare{padding-top:clamp(56px,5vw,96px);padding-bottom:clamp(24px,2.5vw,48px)}
+.cmp-head{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:clamp(32px,2.5vw,48px)}
+.cmp-head .eye{font-size:13px;color:#4D6B3A}
+.cmp-head h2{margin:0;font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(36px,3.9vw,56px);line-height:1.05;letter-spacing:-.04em;color:var(--ink)}
+.cmp-head h2 span{display:block;margin-top:14px;color:#6A7A6C}
+.cmp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,646px));justify-content:center;gap:20px;align-items:start}
+.cmp{border-radius:36px;padding:clamp(24px,2.1vw,40px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.cmp.old{background:#fff;border:1.5px dashed #9AA49A}
+.cmp.rydo{background:#0B3A1D;border:1.5px solid #0B3A1D}
+.cmp-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cmp h3{margin:0;font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(26px,1.8vw,34px);line-height:1.05;letter-spacing:-.04em;color:var(--ink)}
+.cmp.rydo h3{color:var(--paper)}
+.cmp-tag{flex:none;padding:6px 14px;border-radius:99px;background:#EDF1E0;color:#4D5A50;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap}
+.cmp.rydo .cmp-tag{background:#D6DFFF;color:var(--ink)}
+.cmp.rydo .cmp-tag.partner{background:#DEFFCC}
+.cmp-text{margin:0;font-size:16.5px;line-height:1.5;color:#4D5A50}
+.cmp.rydo .cmp-text{color:#C9D6C4}
+.cmp ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.cmp li{display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px;border-top:1px solid #D9E0CE;font-size:17px;line-height:1.4;font-weight:600;color:#34463A}
+.cmp.rydo li{border-top-color:#2F5A3F;font-weight:700;color:var(--paper)}
+.cmp li i{flex:none;width:26px;height:26px;border-radius:99px;display:grid;place-items:center;background:#EDF1E0;color:#4D5A50;font-style:normal;font-size:13px;font-weight:700}
+.cmp.rydo li i{background:#8BC53D;color:var(--ink)}
+.cmp-note{max-width:1312px;margin:clamp(32px,2.5vw,48px) auto 0;font-size:13.5px;line-height:1.4;color:#4D5A50}
+@media (max-width:900px){
+  .cmp-grid{grid-template-columns:minmax(0,646px)}
+  .cmp{border-radius:28px}
+}
+@media (max-width:480px){
+  .cmp-top{flex-wrap:wrap}
+  .cmp li{font-size:16px}
+}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* Laptops and tablets */

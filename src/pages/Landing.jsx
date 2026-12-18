@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { D } from '../data.js';
-import { Banner, Faqs, Features, FinalCta, Footer, Header, Hero, How, Strip, Value } from '../components/Sections.jsx';
+import { Banner, Compare, Faqs, Features, FinalCta, Footer, Header, Hero, How, Strip, Value } from '../components/Sections.jsx';
 
 /** One landing page for both audiences; `?as=partner` opens the partner view. */
 export default function Landing() {
@@ -25,6 +25,7 @@ export default function Landing() {
         <Value a={a} swap={swap} />
         <How a={a} swap={swap} audience={aud} />
         <Features a={a} swap={swap} />
+        <Compare a={a} swap={swap} />
         <Faqs />
         <Banner a={a} swap={swap} />
         <FinalCta a={a} />

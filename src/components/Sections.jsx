@@ -175,6 +175,34 @@ export function Features({ a, swap }) {
 }
 
 /** FAQ accordion: one open at a time, the first open by default. */
+/** "Why RYDO": the old way next to the RYDO way, for the audience on show (Figma 75:20, 87:7027). */
+export function Compare({ a, swap }) {
+  const c = a.compare;
+  return (
+    <section className="wrap sec compare" id="compare" aria-labelledby="compare-h">
+      <div className={`sw ${swap}`}>
+        <div className="cmp-head">
+          <p className="eye">{c.eye}</p>
+          <h2 id="compare-h">{c.h[0]}<span>{c.h[1]}</span></h2>
+        </div>
+        <div className="cmp-grid">
+          <article className="cmp old">
+            <div className="cmp-top"><h3>The old way</h3><span className="cmp-tag">{c.tag}</span></div>
+            <p className="cmp-text">{c.oldText}</p>
+            <ul>{c.old.map(item => <li key={item}><i aria-hidden="true">×</i><span>{item}</span></li>)}</ul>
+          </article>
+          <article className="cmp rydo">
+            <div className="cmp-top"><h3>The RYDO way</h3><span className={`cmp-tag${c.partner ? ' partner' : ''}`}>{c.tag}</span></div>
+            <p className="cmp-text">{c.rydoText}</p>
+            <ul>{c.rydo.map(item => <li key={item}><i aria-hidden="true">✓</i><span>{item}</span></li>)}</ul>
+          </article>
+        </div>
+        {c.note && <p className="cmp-note">{c.note}</p>}
+      </div>
+    </section>
+  );
+}
+
 export function Faqs() {
   const [open, setOpen] = useState(0);
   return (

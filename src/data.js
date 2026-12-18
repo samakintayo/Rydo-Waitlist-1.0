@@ -40,6 +40,16 @@ export const D = {
     banner: { kind: 'photo', img: F.photoWoman, alt: 'A RYDO customer showing the app' },
     finH: 'Your next move starts here.',
     finP: 'Be among the first to hear when RYDO opens. Join the waitlist for rides, deliveries and more choice over how you move.',
+    // "Why RYDO": the old way vs the RYDO way (Figma 75:20).
+    compare: {
+      eye: 'For customers',
+      h: ['Customers choose.', 'Not just accept.'],
+      tag: 'Ride & Send',
+      oldText: 'How getting around often works today.',
+      old: ['A fixed price. Take it or leave it.', 'No say once a price is set.', 'Rides in one place, parcels in another.', 'Book only for right now.'],
+      rydoText: 'Take the suggested fare or negotiate. Review the agreed price before confirming your booking.',
+      rydo: ['Take the suggested fare, or make an offer.', 'Drivers accept or counter. You confirm before the trip.', 'Rides, deliveries and scheduled journeys in one app.', 'Schedule ahead and review the booking first.'],
+    },
   },
   drive: {
     to: '/waitlist?as=partner',
@@ -75,6 +85,18 @@ export const D = {
     banner: { kind: 'vehicles', scooter: F.scooter, car: F.car },
     finH: 'Your next move starts here.',
     finP: 'Join the partner waitlist for onboarding updates, access-plan pricing and launch announcements.',
+    // "Why RYDO" for partners (Figma 87:7027).
+    compare: {
+      eye: 'For drivers and dispatch riders',
+      h: ['Partners keep', 'what they earn.'],
+      tag: 'Drive & Deliver',
+      partner: true,
+      oldText: 'How driving and delivering often works today.',
+      old: ['A cut taken from every trip.', 'Accept first, find out later.', 'Take the fare you are given.', 'Driving and delivering in separate places.'],
+      rydoText: 'Pay for access to RYDO and keep 100% of your trip and delivery earnings. RYDO does not deduct a commission from each job.',
+      rydo: ['Pay for access. Keep 100% of your trip and delivery earnings.', 'See pickup, destination and fare before you accept.', 'Accept a customer’s offer or send a counteroffer.', 'One app. Switch mode from the menu.'],
+      note: '“The old way” describes common approaches in general, not any specific company. Access-plan prices and payment terms will be published before launch.',
+    },
   },
 };
 
